@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loft Movies Pro - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a2e 30%, #2d0a4e 60%, #1a0a2e 80%, #0a0a0a 100%);
+            background-attachment: fixed;
+            color: #f0f2f5;
+            padding: 1rem;
+        }
+
+        /* ===== LOGIN OVERLAY ===== */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 99999;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .login-overlay.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .login-box {
+            background: linear-gradient(145deg, #1a0a2e, #0d0d0d);
+            border-radius: 32px;
+            padding: 3rem 2.5rem;
+            max-width: 420px;
+            width: 100%;
+            border: 1px solid rgba(128, 0, 255, 0.3);
+            box-shadow: 0 0 60px rgba(128, 0, 255, 0.15), inset 0 0 60px rgba(128, 0, 255, 0.05);
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-logo i {
+            font-size: 3.5rem;
+            color: #a855f7;
+            filter: drop-shadow(0 0 30px rgba(168, 85, 247, 0.4));
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .login-logo h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .login-logo p {
+            color: #8b8fa3;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+            -webkit-text-fill-color: #8b8fa3;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .login-form .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .login-form .form-group label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #a855f7;
+            font-weight: 600;
+        }
+
+        .login-form .form-group input {
+            background: rgba(15, 15, 30, 0.8);
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            border-radius: 40px;
+            padding: 0.9rem 1.4rem;
+            color: #f0f2f5;
+            outline: none;
+            transition: 0.3s;
+            font-size: 1rem;
+        }
+
+        .login-form .form-group input:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.15);
+        }
+
+        .login-form .form-group input::placeholder {
+            color: #5a5a7a;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            border: none;
+            border-radius: 40px;
+            padding: 0.9rem;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        .login-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 40px rgba(168, 85, 247, 0.3);
+        }
+
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+
+        .login-error {
+            color: #f87171;
+            font-size: 0.85rem;
+            text-align: center;
+            display: none;
+            margin-top: 0.5rem;
+        }
+
+        .login-error.show {
+            display: block;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #5a5a7a;
+            font-size: 0.8rem;
+        }
+
+        .login-footer .lock-icon {
+            color: #a855f7;
+        }
+
+        /* ===== MAIN APP ===== */
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: none;
+        }
+
+        .app.visible {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(128, 0, 255, 0.2);
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .logo i {
+            font-size: 2.5rem;
+            color: #a855f7;
+            filter: drop-shadow(0 0 20px rgba(168, 85, 247, 0.4));
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a855f7, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo span {
+            font-weight: 300;
+            font-size: 0.8rem;
+            color: #8b8fa3;
+            -webkit-text-fill-color: #8b8fa3;
+            background: none;
+        }
+
+        .badge {
+            background: rgba(128, 0, 255, 0.15);
+            padding: 0.5rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .badge i {
+            color: #a855f7;
+        }
+
+        .logout-btn {
+            background: rgba(128, 0, 255, 0.1);
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem;
+            color: #a855f7;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 0.85rem;
+        }
+
+        .logout-btn:hover {
+            background: rgba(128, 0, 255, 0.2);
+            border-color: #a855f7;
+        }
+
+        /* ===== UNLOCK SECTION ===== */
+        .unlock-section {
+            background: rgba(20, 10, 40, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .unlock-section p {
+            color: #b4bdcf;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .unlock-section p i {
+            color: #a855f7;
+        }
+
+        .unlock-input-group {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .unlock-input-group input {
+            background: rgba(15, 15, 30, 0.8);
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            border-radius: 40px;
+            padding: 0.7rem 1.2rem;
+            color: #f0f2f5;
+            width: 200px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .unlock-input-group input:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+        }
+
+        .btn-unlock {
+            background: rgba(128, 0, 255, 0.2);
+            border: 1px solid rgba(128, 0, 255, 0.3);
+            border-radius: 40px;
+            padding: 0.7rem 1.8rem;
+            color: #a855f7;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .btn-unlock:hover {
+            background: rgba(128, 0, 255, 0.3);
+            border-color: #a855f7;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.2);
+        }
+
+        .btn-unlock.success {
+            background: rgba(42, 122, 75, 0.3);
+            border-color: #2a7a4b;
+            color: #4ade80;
+        }
+
+        .unlock-error {
+            color: #f87171;
+            display: none;
+            font-size: 0.85rem;
+        }
+
+        .unlock-error.show {
+            display: inline;
+        }
+
+        /* ===== STORAGE INFO ===== */
+        .storage-info {
+            background: rgba(20, 10, 40, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 1.2rem 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+
+        .storage-info .stat {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #b4bdcf;
+            font-size: 0.9rem;
+        }
+
+        .storage-info .stat i {
+            color: #a855f7;
+        }
+
+        .storage-info .stat strong {
+            color: #f0f2f5;
+        }
+
+        .storage-bar {
+            grid-column: 1 / -1;
+            background: rgba(128, 0, 255, 0.15);
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .storage-bar .fill {
+            background: linear-gradient(90deg, #7c3aed, #a855f7);
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 20px;
+        }
+
+        /* ===== UPLOAD CARD ===== */
+        .upload-card {
+            background: rgba(20, 10, 40, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .upload-card.visible {
+            display: block;
+        }
+
+        .upload-card h2 {
+            font-weight: 400;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-card h2 i {
+            color: #a855f7;
+        }
+
+        .upload-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+
+        .upload-form .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .form-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #a855f7;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            background: rgba(15, 15, 30, 0.8);
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            border-radius: 40px;
+            padding: 0.75rem 1.2rem;
+            color: #f0f2f5;
+            outline: none;
+            transition: 0.2s;
+            width: 100%;
+            font-size: 0.95rem;
+        }
+
+        .form-group textarea {
+            border-radius: 20px;
+            resize: vertical;
+            min-height: 60px;
+            font-family: inherit;
+        }
+
+        .form-group select {
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-wrapper .fake-file {
+            background: rgba(15, 15, 30, 0.8);
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            border-radius: 40px;
+            padding: 0.75rem 1.2rem;
+            color: #a4aec0;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            transition: 0.2s;
+        }
+
+        .file-input-wrapper .fake-file i {
+            color: #a855f7;
+        }
+
+        .btn-upload {
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            border: none;
+            border-radius: 40px;
+            padding: 0.8rem 2.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: 0 4px 20px rgba(168, 85, 247, 0.3);
+            grid-column: 1 / -1;
+            justify-self: start;
+        }
+
+        .btn-upload:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 30px rgba(168, 85, 247, 0.4);
+        }
+
+        .btn-upload:active {
+            transform: scale(0.98);
+        }
+
+        .progress-container {
+            grid-column: 1 / -1;
+            display: none;
+        }
+
+        .progress-container.show {
+            display: block;
+        }
+
+        .progress-bar-outer {
+            background: rgba(128, 0, 255, 0.15);
+            border-radius: 20px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .progress-bar-inner {
+            background: linear-gradient(90deg, #7c3aed, #a855f7);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 20px;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.4rem;
+            font-size: 0.8rem;
+            color: #8e95a3;
+        }
+
+        /* ===== SEARCH ===== */
+        .search-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-section input {
+            flex: 1;
+            min-width: 200px;
+            background: rgba(15, 15, 30, 0.8);
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            border-radius: 40px;
+            padding: 0.7rem 1.2rem;
+            color: #f0f2f5;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .search-section input:focus {
+            border-color: #a855f7;
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15);
+        }
+
+        .search-section select {
+            background: rgba(15, 15, 30, 0.8);
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            border-radius: 40px;
+            padding: 0.7rem 1.2rem;
+            color: #f0f2f5;
+            outline: none;
+            min-width: 150px;
+            cursor: pointer;
+        }
+
+        .search-section select:focus {
+            border-color: #a855f7;
+        }
+
+        /* ===== MOVIE GRID ===== */
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .section-title h2 {
+            font-weight: 400;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .section-title h2 i {
+            color: #a855f7;
+        }
+
+        .movie-count {
+            font-size: 0.9rem;
+            background: rgba(128, 0, 255, 0.15);
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            color: #b4bdcf;
+            border: 1px solid rgba(128, 0, 255, 0.1);
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .movie-card {
+            background: rgba(20, 10, 40, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid rgba(128, 0, 255, 0.15);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(168, 85, 247, 0.4);
+            box-shadow: 0 12px 40px rgba(128, 0, 255, 0.2);
+        }
+
+        .movie-thumbnail {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background: rgba(10, 10, 20, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #3d3d5c;
+            font-size: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .movie-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .movie-thumbnail .play-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3.5rem;
+            color: rgba(168, 85, 247, 0.8);
+            opacity: 0;
+            transition: 0.3s;
+            text-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+        }
+
+        .movie-card:hover .play-overlay {
+            opacity: 1;
+        }
+
+        .movie-thumbnail .featured-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            color: #fff;
+            padding: 0.2rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .movie-info {
+            padding: 1rem 1rem 1.2rem;
+        }
+
+        .movie-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.3rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .movie-description {
+            font-size: 0.8rem;
+            color: #8e95a3;
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .movie-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #919bb0;
+            flex-wrap: wrap;
+            gap: 0.3rem;
+        }
+
+        .movie-meta i {
+            color: #a855f7;
+            margin-right: 0.2rem;
+        }
+
+        .movie-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.6rem;
+        }
+
+        .watch-btn {
+            flex: 1;
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            border: none;
+            border-radius: 30px;
+            padding: 0.4rem 1rem;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .watch-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+        }
+
+        .like-btn {
+            background: rgba(128, 0, 255, 0.1);
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            border-radius: 30px;
+            padding: 0.4rem 0.8rem;
+            color: #d6dce6;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.75rem;
+        }
+
+        .like-btn:hover {
+            background: rgba(128, 0, 255, 0.2);
+            border-color: #a855f7;
+        }
+
+        .like-btn.liked {
+            color: #f87171;
+            border-color: #f87171;
+        }
+
+        .delete-btn {
+            background: rgba(128, 0, 255, 0.05);
+            border: 1px solid rgba(128, 0, 255, 0.15);
+            border-radius: 30px;
+            padding: 0.4rem 0.8rem;
+            color: #f87171;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.75rem;
+        }
+
+        .delete-btn:hover {
+            background: rgba(128, 0, 255, 0.15);
+            border-color: #f87171;
+        }
+
+        .no-movies {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6b758c;
+            border: 2px dashed rgba(128, 0, 255, 0.2);
+            border-radius: 40px;
+        }
+
+        .no-movies i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+            display: block;
+        }
+
+        .no-movies p {
+            font-size: 1.1rem;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(20px);
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 1.5rem;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: rgba(20, 10, 40, 0.95);
+            backdrop-filter: blur(20px);
+            max-width: 900px;
+            width: 100%;
+            border-radius: 32px;
+            padding: 1.8rem;
+            border: 1px solid rgba(128, 0, 255, 0.2);
+            animation: modalFade 0.3s ease;
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalFade {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h3 {
+            font-weight: 400;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .modal-header h3 i {
+            color: #a855f7;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #9aa3b6;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #a855f7;
+            transform: rotate(90deg);
+        }
+
+        .modal-video-wrapper {
+            border-radius: 20px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(128, 0, 255, 0.15);
+        }
+
+        .modal-video-wrapper video {
+            width: 100%;
+            display: block;
+            max-height: 70vh;
+            background: #0b0e14;
+        }
+
+        .modal-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            color: #8e95a3;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .modal-info i {
+            color: #a855f7;
+            margin-right: 0.2rem;
+        }
+
+        /* ===== PAGINATION ===== */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .pagination button {
+            background: rgba(128, 0, 255, 0.1);
+            border: 1px solid rgba(128, 0, 255, 0.15);
+            border-radius: 30px;
+            padding: 0.5rem 1rem;
+            color: #f0f2f5;
+            cursor: pointer;
+            transition: 0.2s;
+            min-width: 40px;
+        }
+
+        .pagination button:hover {
+            background: rgba(128, 0, 255, 0.2);
+            border-color: #a855f7;
+        }
+
+        .pagination button.active {
+            background: linear-gradient(135deg, #7c3aed, #a855f7);
+            color: #fff;
+            border-color: #a855f7;
+            font-weight: 600;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.8rem;
+            }
+
+            .upload-form {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-upload {
+                justify-content: center;
+                width: 100%;
+            }
+
+            .unlock-section {
+                flex-direction: column;
+                align-items: stretch;
+                text-align: center;
+            }
+
+            .unlock-input-group {
+                justify-content: center;
+            }
+
+            .unlock-input-group input {
+                width: 100%;
+            }
+
+            .storage-info {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.8rem;
+            }
+
+            .movie-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-section {
+                flex-direction: column;
+            }
+
+            .search-section input,
+            .search-section select {
+                width: 100%;
+            }
+
+            .modal-box {
+                padding: 1rem;
+            }
+
+            .login-box {
+                padding: 2rem 1.5rem;
+                margin: 0 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .storage-info {
+                grid-template-columns: 1fr;
+            }
+
+            body {
+                padding: 0.5rem;
+            }
+
+            .upload-card {
+                padding: 1.2rem;
+            }
+
+            .logo h1 {
+                font-size: 1.5rem;
+            }
+
+            .logo i {
+                font-size: 2rem;
+            }
+
+            .login-logo h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(128, 0, 255, 0.3);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(128, 0, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== LOGIN OVERLAY ===== -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-box">
+            <div class="login-logo">
+                <i class="fas fa-film"></i>
+                <h1>Loft Movies Pro</h1>
+                <p><i class="fas fa-lock" style="color:#a855f7;"></i> Enter your credentials to continue</p>
+            </div>
+            <form class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername" placeholder="Enter username" value="admin" />
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter password" value="loft2026" />
+                </div>
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <div class="login-error" id="loginError">
+                    <i class="fas fa-exclamation-circle"></i> Invalid username or password
+                </div>
+            </form>
+            <div class="login-footer">
+                <span class="lock-icon"><i class="fas fa-shield-alt"></i></span> Secure Access · Default: admin / loft2026
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== MAIN APP ===== -->
+    <div class="app" id="mainApp">
+        <!-- ===== HEADER ===== -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-film"></i>
+                <h1>Loft <span>Movies Pro</span></h1>
+            </div>
+            <div style="display:flex; gap:0.8rem; align-items:center; flex-wrap:wrap;">
+                <div class="badge">
+                    <i class="fas fa-user-astronaut"></i>
+                    <span id="uploaderStatus">🔒 Upload locked</span>
+                </div>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- ===== UNLOCK SECTION ===== -->
+        <div class="unlock-section" id="unlockSection">
+            <p><i class="fas fa-lock"></i> Uploader access · enter password to add movies</p>
+            <div class="unlock-input-group">
+                <input type="password" id="passwordInput" placeholder="Enter upload password" />
+                <button class="btn-unlock" id="unlockBtn"><i class="fas fa-key"></i> Unlock</button>
+                <span class="unlock-error" id="unlockError"><i class="fas fa-exclamation-circle"></i> Wrong password</span>
+            </div>
+        </div>
+
+        <!-- ===== STORAGE INFO ===== -->
+        <div class="storage-info" id="storageInfo">
+            <div class="stat"><i class="fas fa-hdd"></i> Storage: <strong id="storageUsed">0 MB</strong></div>
+            <div class="stat"><i class="fas fa-video"></i> Movies: <strong id="totalMovies">0</strong></div>
+            <div class="stat"><i class="fas fa-eye"></i> Total Views: <strong id="totalViews">0</strong></div>
+            <div class="stat"><i class="fas fa-heart"></i> Total Likes: <strong id="totalLikes">0</strong></div>
+            <div class="storage-bar"><div class="fill" id="storageBar" style="width:0%"></div></div>
+        </div>
+
+        <!-- ===== UPLOAD CARD ===== -->
+        <section class="upload-card" id="uploadCard">
+            <h2><i class="fas fa-cloud-upload-alt"></i> Upload New Movie</h2>
+            <form class="upload-form" id="uploadForm">
+                <div class="form-group full-width">
+                    <label for="movieTitle">Movie Title</label>
+                    <input type="text" id="movieTitle" placeholder="Enter movie title..." required />
+                </div>
+                <div class="form-group full-width">
+                    <label for="movieDescription">Description</label>
+                    <textarea id="movieDescription" placeholder="Brief description of the movie..." rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="movieCategory">Category</label>
+                    <select id="movieCategory">
+                        <option value="Action">Action</option>
+                        <option value="Comedy">Comedy</option>
+                        <option value="Drama">Drama</option>
+                        <option value="Horror">Horror</option>
+                        <option value="Sci-Fi">Sci-Fi</option>
+                        <option value="Documentary">Documentary</option>
+                        <option value="Animation">Animation</option>
+                        <option value="Romance">Romance</option>
+                        <option value="Thriller">Thriller</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="movieFile">Video File</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="movieFile" accept="video/*" required />
+                        <div class="fake-file"><i class="fas fa-file-video"></i> <span id="fileName">Choose video file</span></div>
+                    </div>
+                </div>
+                <div class="form-group full-width">
+                    <label for="thumbnailFile">Thumbnail (optional)</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="thumbnailFile" accept="image/*" />
+                        <div class="fake-file"><i class="fas fa-image"></i> <span id="thumbnailName">Choose thumbnail image</span></div>
+                    </div>
+                </div>
+                <div class="progress-container" id="progressContainer">
+                    <div class="progress-bar-outer">
+                        <div class="progress-bar-inner" id="progressBar"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="progressLabel">Uploading...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+                </div>
+                <button type="submit" class="btn-upload"><i class="fas fa-upload"></i> Upload Movie</button>
+            </form>
+        </section>
+
+        <!-- ===== SEARCH ===== -->
+        <div class="search-section">
+            <input type="text" id="searchInput" placeholder="🔍 Search movies by title or description..." />
+            <select id="categoryFilter">
+                <option value="">All Categories</option>
+            </select>
+            <select id="sortFilter">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="most-viewed">Most Viewed</option>
+                <option value="most-liked">Most Liked</option>
+                <option value="a-z">A - Z</option>
+            </select>
+        </div>
+
+        <!-- ===== MOVIE GRID ===== -->
+        <div class="section-title">
+            <h2><i class="fas fa-play-circle"></i> Movies</h2>
+            <span class="movie-count" id="movieCount">0 movies</span>
+        </div>
+
+        <div class="movie-grid" id="movieGrid">
+            <div class="no-movies">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading movies...</p>
+            </div>
+        </div>
+
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+    <!-- ===== WATCH MODAL ===== -->
+    <div class="modal-overlay" id="watchModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fas fa-play"></i> <span id="modalMovieTitle">Movie</span></h3>
+                <button class="modal-close" id="modalCloseBtn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-video-wrapper">
+                <video id="modalVideo" controls autoplay></video>
+            </div>
+            <div class="modal-info">
+                <span><i class="fas fa-eye"></i> <span id="modalViews">0</span> views</span>
+                <span><i class="fas fa-heart"></i> <span id="modalLikes">0</span> likes</span>
+                <span><i class="fas fa-folder"></i> <span id="modalCategory">Uncategorized</span></span>
+                <span><i class="fas fa-calendar"></i> <span id="modalDate">-</span></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  LOFT MOVIES PRO - Black & Purple Theme with Login
+        //  Login: admin / loft2026
+        //  Upload Password: loft2026
+        // ============================================================
+
+        // ===== CONFIGURATION =====
+        const LOGIN_CREDENTIALS = {
+            username: 'admin',
+            password: 'loft2026'
+        };
+        const UPLOAD_PASSWORD = 'loft2026';
+        const STORAGE_KEY = 'loftMovies';
+
+        // ===== LOGIN SYSTEM =====
+        const loginOverlay = document.getElementById('loginOverlay');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+        const mainApp = document.getElementById('mainApp');
+
+        // Check if already logged in
+        if (sessionStorage.getItem('loftLoggedIn') === 'true') {
+            loginOverlay.classList.add('hidden');
+            mainApp.classList.add('visible');
+        }
+
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            if (username === LOGIN_CREDENTIALS.username && password === LOGIN_CREDENTIALS.password) {
+                sessionStorage.setItem('loftLoggedIn', 'true');
+                loginOverlay.classList.add('hidden');
+                mainApp.classList.add('visible');
+                loginError.classList.remove('show');
+                // Reload movies after login
+                loadMovies();
+            } else {
+                loginError.classList.add('show');
+                setTimeout(() => loginError.classList.remove('show'), 3000);
+            }
+        });
+
+        // Login with Enter key
+        document.getElementById('loginPassword').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                loginForm.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        document.getElementById('loginUsername').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                document.getElementById('loginPassword').focus();
+            }
+        });
+
+        // ===== LOGOUT =====
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                sessionStorage.removeItem('loftLoggedIn');
+                sessionStorage.removeItem('loftUnlocked');
+                location.reload();
+            }
+        }
+
+        // ===== STATE =====
+        let isUnlocked = false;
+        let movies = [];
+        let currentPage = 1;
+        let itemsPerPage = 20;
+        let filteredMovies = [];
+
+        // ===== DOM REFS =====
+        const unlockSection = document.getElementById('unlockSection');
+        const passwordInput = document.getElementById('passwordInput');
+        const unlockBtn = document.getElementById('unlockBtn');
+        const unlockError = document.getElementById('unlockError');
+        const uploadCard = document.getElementById('uploadCard');
+        const uploaderStatus = document.getElementById('uploaderStatus');
+        const uploadForm = document.getElementById('uploadForm');
+        const movieGrid = document.getElementById('movieGrid');
+        const movieCount = document.getElementById('movieCount');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const sortFilter = document.getElementById('sortFilter');
+        const pagination = document.getElementById('pagination');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressBar = document.getElementById('progressBar');
+        const progressLabel = document.getElementById('progressLabel');
+        const progressPercent = document.getElementById('progressPercent');
+
+        const watchModal = document.getElementById('watchModal');
+        const modalVideo = document.getElementById('modalVideo');
+        const modalTitle = document.getElementById('modalMovieTitle');
+        const modalViews = document.getElementById('modalViews');
+        const modalLikes = document.getElementById('modalLikes');
+        const modalCategory = document.getElementById('modalCategory');
+        const modalDate = document.getElementById('modalDate');
+        const modalClose = document.getElementById('modalCloseBtn');
+
+        const storageUsed = document.getElementById('storageUsed');
+        const totalMovies = document.getElementById('totalMovies');
+        const totalViews = document.getElementById('totalViews');
+        const totalLikes = document.getElementById('totalLikes');
+        const storageBar = document.getElementById('storageBar');
+
+        // ===== DATA MANAGEMENT =====
+        function loadMovies() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                if (data) {
+                    movies = JSON.parse(data);
+                } else {
+                    movies = [];
+                }
+            } catch (e) {
+                console.error('Error loading movies:', e);
+                movies = [];
+            }
+            filteredMovies = [...movies];
+            updateStorageInfo();
+            renderMovies();
+        }
+
+        function saveMovies() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(movies));
+                updateStorageInfo();
+                renderMovies();
+            } catch (e) {
+                if (e.name === 'QuotaExceededError') {
+                    alert('⚠️ Storage is full! Please delete some movies to free up space.');
+                } else {
+                    console.error('Error saving movies:', e);
+                    alert('Error saving movie data: ' + e.message);
+                }
+            }
+        }
+
+        function getMovieById(id) {
+            return movies.find(m => m.id === id);
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 8);
+        }
+
+        // ===== STORAGE INFO =====
+        function updateStorageInfo() {
+            let totalSize = 0;
+            let views = 0;
+            let likes = 0;
+
+            movies.forEach(m => {
+                if (m.fileData) {
+                    totalSize += m.fileData.length;
+                }
+                views += m.views || 0;
+                likes += m.likes || 0;
+            });
+
+            const sizeMB = (totalSize / (1024 * 1024)).toFixed(1);
+            const sizeGB = (totalSize / (1024 * 1024 * 1024)).toFixed(2);
+            const displaySize = sizeGB > 1 ? sizeGB + ' GB' : sizeMB + ' MB';
+            const percentUsed = Math.min(100, (totalSize / (5 * 1024 * 1024)) * 100);
+
+            storageUsed.textContent = displaySize;
+            totalMovies.textContent = movies.length;
+            totalViews.textContent = views;
+            totalLikes.textContent = likes;
+            storageBar.style.width = Math.min(percentUsed, 100) + '%';
+
+            const categories = [...new Set(movies.map(m => m.category).filter(c => c))];
+            const currentValue = categoryFilter.value;
+            categoryFilter.innerHTML = '<option value="">All Categories</option>' +
+                categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            categoryFilter.value = currentValue;
+        }
+
+        // ===== UNLOCK =====
+        function unlockUploader() {
+            const entered = passwordInput.value.trim();
+            if (entered === UPLOAD_PASSWORD) {
+                isUnlocked = true;
+                uploadCard.classList.add('visible');
+                uploaderStatus.innerHTML = '✅ Upload unlocked';
+                unlockBtn.textContent = '✅ Unlocked';
+                unlockBtn.classList.add('success');
+                unlockError.classList.remove('show');
+                passwordInput.value = '';
+                unlockSection.style.display = 'none';
+                sessionStorage.setItem('loftUnlocked', 'true');
+            } else {
+                unlockError.classList.add('show');
+                passwordInput.value = '';
+                passwordInput.focus();
+                setTimeout(() => unlockError.classList.remove('show'), 2500);
+            }
+        }
+
+        if (sessionStorage.getItem('loftUnlocked') === 'true') {
+            isUnlocked = true;
+            uploadCard.classList.add('visible');
+            uploaderStatus.innerHTML = '✅ Upload unlocked';
+            unlockBtn.textContent = '✅ Unlocked';
+            unlockBtn.classList.add('success');
+            unlockSection.style.display = 'none';
+        }
+
+        unlockBtn.addEventListener('click', unlockUploader);
+        passwordInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') unlockUploader();
+        });
+
+        // ===== FILE NAMES =====
+        document.getElementById('movieFile').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const sizeMB = (this.files[0].size / (1024 * 1024)).toFixed(1);
+                const sizeGB = (this.files[0].size / (1024 * 1024 * 1024)).toFixed(2);
+                const sizeStr = sizeGB > 1 ? sizeGB + ' GB' : sizeMB + ' MB';
+                document.getElementById('fileName').textContent = `${this.files[0].name} (${sizeStr})`;
+            } else {
+                document.getElementById('fileName').textContent = 'Choose video file';
+            }
+        });
+
+        document.getElementById('thumbnailFile').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                document.getElementById('thumbnailName').textContent = this.files[0].name;
+            } else {
+                document.getElementById('thumbnailName').textContent = 'Choose thumbnail image';
+            }
+        });
+
+        // ===== UPLOAD =====
+        uploadForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!isUnlocked) {
+                alert('🔒 Upload is locked. Enter the password first.');
+                return;
+            }
+
+            const title = document.getElementById('movieTitle').value.trim() || 'Untitled';
+            const description = document.getElementById('movieDescription').value.trim() || '';
+            const category = document.getElementById('movieCategory').value || 'Uncategorized';
+            const videoFile = document.getElementById('movieFile').files[0];
+            const thumbFile = document.getElementById('thumbnailFile').files[0];
+
+            if (!videoFile) {
+                alert('Please select a video file.');
+                return;
+            }
+
+            progressContainer.classList.add('show');
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            progressLabel.textContent = 'Reading file...';
+
+            try {
+                progressLabel.textContent = 'Loading video...';
+                const videoData = await readFileAsDataURL(videoFile);
+
+                let thumbnailData = null;
+                if (thumbFile) {
+                    progressLabel.textContent = 'Loading thumbnail...';
+                    thumbnailData = await readFileAsDataURL(thumbFile);
+                }
+
+                const movie = {
+                    id: generateId(),
+                    title: title,
+                    description: description,
+                    category: category,
+                    fileData: videoData,
+                    thumbnail: thumbnailData,
+                    fileName: videoFile.name,
+                    fileSize: videoFile.size,
+                    uploadedAt: new Date().toISOString(),
+                    views: 0,
+                    likes: 0,
+                    featured: false
+                };
+
+                const totalSize = movies.reduce((sum, m) => sum + (m.fileData ? m.fileData.length : 0), 0);
+                const newTotal = totalSize + videoFile.size;
+                const maxBytes = 5 * 1024 * 1024;
+
+                if (newTotal > maxBytes) {
+                    alert('⚠️ Storage limit reached! (5MB)\n\nPlease delete some movies to free up space.');
+                    progressContainer.classList.remove('show');
+                    return;
+                }
+
+                movies.push(movie);
+                saveMovies();
+
+                uploadForm.reset();
+                document.getElementById('fileName').textContent = 'Choose video file';
+                document.getElementById('thumbnailName').textContent = 'Choose thumbnail image';
+                progressContainer.classList.remove('show');
+
+                alert('✅ Movie uploaded successfully!');
+                renderMovies();
+
+            } catch (error) {
+                console.error('Upload error:', error);
+                progressContainer.classList.remove('show');
+                alert('❌ Upload failed: ' + error.message);
+            }
+        });
+
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    resolve(e.target.result);
+                };
+                reader.onerror = function(e) {
+                    reject(new Error('Failed to read file'));
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ===== RENDER MOVIES =====
+        function renderMovies() {
+            applyFilters();
+
+            const total = filteredMovies.length;
+            const totalPages = Math.ceil(total / itemsPerPage) || 1;
+
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageItems = filteredMovies.slice(start, end);
+
+            movieCount.textContent = `${total} movie${total !== 1 ? 's' : ''}`;
+
+            if (total === 0) {
+                movieGrid.innerHTML = `
+                    <div class="no-movies">
+                        <i class="fas fa-film"></i>
+                        <p>No movies yet</p>
+                        <p style="font-size:0.85rem;margin-top:0.5rem;color:#6b758c;">
+                            ${isUnlocked ? 'Upload your first movie above!' : 'Uploader is locked'}
+                        </p>
+                    </div>
+                `;
+                pagination.innerHTML = '';
+                return;
+            }
+
+            movieGrid.innerHTML = pageItems.map(m => `
+                <div class="movie-card" data-id="${m.id}">
+                    <div class="movie-thumbnail">
+                        ${m.thumbnail ? `<img src="${m.thumbnail}" alt="${m.title}" />` : `<i class="fas fa-video"></i>`}
+                        <div class="play-overlay"><i class="fas fa-play-circle"></i></div>
+                        ${m.featured ? `<div class="featured-badge"><i class="fas fa-star"></i> Featured</div>` : ''}
+                    </div>
+                    <div class="movie-info">
+                        <div class="movie-title">${escapeHtml(m.title)}</div>
+                        ${m.description ? `<div class="movie-description">${escapeHtml(m.description)}</div>` : ''}
+                        <div class="movie-meta">
+                            <span><i class="fas fa-eye"></i> ${m.views || 0}</span>
+                            <span><i class="fas fa-heart"></i> ${m.likes || 0}</span>
+                            <span><i class="fas fa-folder"></i> ${escapeHtml(m.category || 'Uncategorized')}</span>
+                            <span><i class="fas fa-calendar"></i> ${new Date(m.uploadedAt).toLocaleDateString()}</span>
+                        </div>
+                        <div class="movie-actions">
+                            <button class="watch-btn" onclick="watchMovie('${m.id}')"><i class="fas fa-play"></i> Watch</button>
+                            <button class="like-btn ${m.liked ? 'liked' : ''}" onclick="toggleLike('${m.id}')">
+                                <i class="fas fa-heart"></i>
+                            </button>
+                            ${isUnlocked ? `<button class="delete-btn" onclick="deleteMovie('${m.id}')"><i class="fas fa-trash"></i></button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+            }
+            pagination.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderMovies();
+            document.querySelector('.section-title').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ===== FILTERS =====
+        function applyFilters() {
+            const search = searchInput.value.toLowerCase().trim();
+            const category = categoryFilter.value;
+            const sort = sortFilter.value;
+
+            filteredMovies = movies.filter(m => {
+                const matchSearch = !search ||
+                    m.title.toLowerCase().includes(search) ||
+                    (m.description && m.description.toLowerCase().includes(search));
+                const matchCategory = !category || m.category === category;
+                return matchSearch && matchCategory;
+            });
+
+            switch (sort) {
+                case 'newest':
+                    filteredMovies.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+                    break;
+                case 'oldest':
+                    filteredMovies.sort((a, b) => new Date(a.uploadedAt) - new Date(b.uploadedAt));
+                    break;
+                case 'most-viewed':
+                    filteredMovies.sort((a, b) => (b.views || 0) - (a.views || 0));
+                    break;
+                case 'most-liked':
+                    filteredMovies.sort((a, b) => (b.likes || 0) - (a.likes || 0));
+                    break;
+                case 'a-z':
+                    filteredMovies.sort((a, b) => a.title.localeCompare(b.title));
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        // ===== WATCH MOVIE =====
+        function watchMovie(id) {
+            const movie = getMovieById(id);
+            if (!movie) {
+                alert('Movie not found.');
+                return;
+            }
+
+            movie.views = (movie.views || 0) + 1;
+            saveMovies();
+
+            modalTitle.textContent = movie.title;
+            modalViews.textContent = movie.views || 0;
+            modalLikes.textContent = movie.likes || 0;
+            modalCategory.textContent = movie.category || 'Uncategorized';
+            modalDate.textContent = new Date(movie.uploadedAt).toLocaleDateString();
+
+            modalVideo.src = movie.fileData;
+            watchModal.classList.add('active');
+            modalVideo.load();
+            modalVideo.play().catch(() => {});
+        }
+
+        function closeModal() {
+            watchModal.classList.remove('active');
+            modalVideo.pause();
+            modalVideo.src = '';
+        }
+
+        modalClose.addEventListener('click', closeModal);
+        watchModal.addEventListener('click', e => {
+            if (e.target === watchModal) closeModal();
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ===== LIKE =====
+        function toggleLike(id) {
+            const movie = getMovieById(id);
+            if (!movie) return;
+
+            movie.liked = !movie.liked;
+            movie.likes = (movie.likes || 0) + (movie.liked ? 1 : -1);
+            saveMovies();
+            renderMovies();
+        }
+
+        // ===== DELETE =====
+        function deleteMovie(id) {
+            if (!isUnlocked) {
+                alert('🔒 You need to unlock to delete movies.');
+                return;
+            }
+
+            if (!confirm('Delete this movie?')) return;
+
+            const index = movies.findIndex(m => m.id === id);
+            if (index === -1) return;
+
+            movies.splice(index, 1);
+            saveMovies();
+            renderMovies();
+        }
+
+        // ===== UTILITY =====
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ===== SEARCH EVENTS =====
+        let searchTimeout;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentPage = 1;
+                renderMovies();
+            }, 300);
+        });
+
+        categoryFilter.addEventListener('change', () => {
+            currentPage = 1;
+            renderMovies();
+        });
+
+        sortFilter.addEventListener('change', () => {
+            currentPage = 1;
+            renderMovies();
+        });
+
+        // ===== INIT =====
+        // Only load movies if logged in
+        if (sessionStorage.getItem('loftLoggedIn') === 'true') {
+            loadMovies();
+        }
+
+        console.log('🎬 Loft Movies Pro - Black & Purple Theme');
+        console.log('🔑 Login: admin / loft2026');
+        console.log('📤 Upload Password:', UPLOAD_PASSWORD);
+        console.log('💾 Storage: localStorage');
+        console.log('🌐 Background: Gradient Black to Purple');
+    </script>
+</body>
+</html>

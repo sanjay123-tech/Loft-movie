@@ -1,0 +1,13 @@
+{
+  "name": "loft-movies-pro",
+  "version": "1.0.0",
+  "description": "Loft Movies Pro - Black & Purple Theme with Login",
+  "main": "index.html",
+  "scripts": {
+    "start": "serve .",
+    "vercel-build": "echo 'Build completed'"
+  },
+  "dependencies": {
+    "serve": "^14.2.0"
+  }
+}
